@@ -11,9 +11,3 @@ services:
     ports:
       - '${PORT}:3000'
     restart: always
-    networks:
-      - comments-network
-
-networks:
-  comments-network:
-    external: true

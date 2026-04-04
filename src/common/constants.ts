@@ -4,7 +4,6 @@ export const ROUTES = {
   REGISTER: '/register',
 } as const;
 
-export const API_BASE_URL = '/api';
 export const PAGE_SIZE = 25;
 export const ALLOWED_TAGS = ['a', 'code', 'i', 'strong'] as const;
 export const ALLOWED_ATTRS: Record<string, string[]> = {

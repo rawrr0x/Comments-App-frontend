@@ -1,5 +1,8 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { ROUTES } from './common/constants';
+import { AuthProvider } from './context/AuthContext';
+import PrivateRoute from './components/PrivateRoute/PrivateRoute';
+import Header from './components/Header/Header';
 import './App.css';
 
 import LoginPage from './pages/LoginPage/LoginPage';
@@ -8,12 +11,22 @@ import CommentsPage from './pages/CommentsPage/CommentsPage';
 
 function App() {
   return (
-    <Routes>
-      <Route path={ROUTES.HOME} element={<CommentsPage />} />
-      <Route path={ROUTES.LOGIN} element={<LoginPage />} />
-      <Route path={ROUTES.REGISTER} element={<RegisterPage />} />
-      <Route path="*" element={<Navigate to={ROUTES.HOME} replace />} />
-    </Routes>
+    <AuthProvider>
+      <Header />
+      <Routes>
+        <Route
+          path={ROUTES.HOME}
+          element={
+            <PrivateRoute>
+              <CommentsPage />
+            </PrivateRoute>
+          }
+        />
+        <Route path={ROUTES.LOGIN} element={<LoginPage />} />
+        <Route path={ROUTES.REGISTER} element={<RegisterPage />} />
+        <Route path="*" element={<Navigate to={ROUTES.HOME} replace />} />
+      </Routes>
+    </AuthProvider>
   );
 }
 
