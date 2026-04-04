@@ -1,0 +1,92 @@
+import { useState } from 'react';
+import { api } from '../../common/api';
+import type { ParentComment } from '../../common/interfaces/comment.interface';
+import type { User } from '../../common/interfaces/user.interface';
+import type { PaginatedResponse } from '../../common/interfaces/paginated-response.interface';
+import { sanitizeHtml } from '../../common/utils/sanitize';
+import styles from './CommentCard.module.css';
+
+interface CommentCardProps {
+  comment: ParentComment;
+  user: User | undefined;
+  usersCache: Record<number, User>;
+  loadUser: (id: number) => void;
+}
+
+function CommentCard({ comment, user, usersCache, loadUser }: CommentCardProps) {
+  const [expanded, setExpanded] = useState(false);
+  const [replies, setReplies] = useState<ParentComment[]>([]);
+  const [isLoadingReplies, setIsLoadingReplies] = useState(false);
+
+  const avatar = user?.name?.charAt(0).toUpperCase() ?? '?';
+
+  const formattedDate = new Date(comment.createdAt).toLocaleString('en-GB', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+
+  const handleToggleReplies = () => {
+    if (!expanded && replies.length === 0) {
+      setIsLoadingReplies(true);
+      api
+        .get<PaginatedResponse<ParentComment>>(`/comments/${comment.id}/replies`)
+        .then((res) => {
+          setReplies(res.data);
+          res.data.forEach((r) => loadUser(r.userId));
+        })
+        .finally(() => setIsLoadingReplies(false));
+    }
+    setExpanded((prev) => !prev);
+  };
+
+  return (
+    <div className={styles.card}>
+      <div className={styles.header}>
+        <div className={styles.avatar}>{avatar}</div>
+        <div className={styles.meta}>
+          <span className={styles.name}>{user?.name ?? '...'}</span>
+          <span className={styles.email}>{user?.email ?? ''}</span>
+        </div>
+        <span className={styles.date}>{formattedDate}</span>
+      </div>
+
+      <div
+        className={styles.body}
+        dangerouslySetInnerHTML={{ __html: sanitizeHtml(comment.text) }}
+      />
+
+      {comment.repliesCount > 0 && (
+        <button
+          className={styles.repliesBtn}
+          onClick={handleToggleReplies}
+          disabled={isLoadingReplies}
+        >
+          {isLoadingReplies
+            ? 'Loading...'
+            : expanded
+            ? `Hide replies (${comment.repliesCount})`
+            : `Show replies (${comment.repliesCount})`}
+        </button>
+      )}
+
+      {expanded && replies.length > 0 && (
+        <div className={styles.replies}>
+          {replies.map((reply) => (
+            <CommentCard
+              key={reply.id}
+              comment={reply}
+              user={usersCache[reply.userId]}
+              usersCache={usersCache}
+              loadUser={loadUser}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default CommentCard;

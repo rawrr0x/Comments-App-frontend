@@ -1,0 +1,28 @@
+.page {
+  padding: var(--spacing-xl) var(--spacing-lg);
+  min-height: calc(100vh - 60px);
+}
+
+.inner {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.toolbar {
+  margin-bottom: var(--spacing-lg);
+}
+
+.list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+.loading,
+.empty {
+  text-align: center;
+  padding: var(--spacing-xl);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-base);
+}

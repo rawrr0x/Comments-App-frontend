@@ -10,3 +10,13 @@ export interface Comment {
   user: User;
   replies: Comment[];
 }
+
+export interface ParentComment {
+  id: number;
+  text: string;
+  userId: number;
+  parentId: number | null;
+  repliesCount: number;
+  createdAt: string;
+  updatedAt: string;
+}
