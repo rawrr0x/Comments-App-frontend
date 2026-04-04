@@ -3,11 +3,14 @@ services:
     container_name: comments-frontend
     build:
       context: .
+      args:
+        VITE_API_URL: ${VITE_API_URL}
+        VITE_WS_URL: ${VITE_WS_URL}
     env_file:
       - .env
     volumes:
       - .:/app
       - /app/node_modules
     ports:
-      - '${PORT}:3000'
+      - '${PORT}:80'
     restart: always

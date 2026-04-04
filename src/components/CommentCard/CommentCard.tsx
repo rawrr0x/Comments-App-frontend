@@ -8,8 +8,7 @@ import CommentForm from '../CommentForm/CommentForm';
 import Lightbox from '../Lightbox/Lightbox';
 import TextViewer from '../TextViewer/TextViewer';
 import styles from './CommentCard.module.css';
-
-const API_BASE_URL = import.meta.env.VITE_API_URL as string;
+import { API_BASE_URL } from '../../common/env';
 
 function isImageUrl(url: string) {
   return /\.(jpe?g|gif|png)$/i.test(url);

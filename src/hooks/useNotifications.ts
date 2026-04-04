@@ -2,8 +2,7 @@ import { useEffect, useState } from 'react';
 import { io } from 'socket.io-client';
 import { useAuth } from '../context/useAuth';
 import { WS_NOTIFICATION_EVENT } from '../common/constants';
-
-const WS_URL = import.meta.env.VITE_WS_URL as string;
+import { WS_URL } from '../common/env';
 
 export interface ToastMessage {
   id: number;
