@@ -4,6 +4,7 @@ import type { ParentComment } from '../../common/interfaces/comment.interface';
 import type { User } from '../../common/interfaces/user.interface';
 import type { PaginatedResponse } from '../../common/interfaces/paginated-response.interface';
 import { sanitizeHtml } from '../../common/utils/sanitize';
+import CommentForm from '../CommentForm/CommentForm';
 import styles from './CommentCard.module.css';
 
 interface CommentCardProps {
@@ -17,6 +18,7 @@ function CommentCard({ comment, user, usersCache, loadUser }: CommentCardProps) 
   const [expanded, setExpanded] = useState(false);
   const [replies, setReplies] = useState<ParentComment[]>([]);
   const [isLoadingReplies, setIsLoadingReplies] = useState(false);
+  const [showReplyForm, setShowReplyForm] = useState(false);
 
   const avatar = user?.name?.charAt(0).toUpperCase() ?? '?';
 
@@ -28,18 +30,29 @@ function CommentCard({ comment, user, usersCache, loadUser }: CommentCardProps) 
     minute: '2-digit',
   });
 
+  const fetchReplies = () => {
+    setIsLoadingReplies(true);
+    api
+      .get<PaginatedResponse<ParentComment>>(`/comments/${comment.id}/replies`)
+      .then((res) => {
+        setReplies(res.data);
+        res.data.forEach((r) => loadUser(r.userId));
+      })
+      .finally(() => setIsLoadingReplies(false));
+  };
+
   const handleToggleReplies = () => {
     if (!expanded && replies.length === 0) {
-      setIsLoadingReplies(true);
-      api
-        .get<PaginatedResponse<ParentComment>>(`/comments/${comment.id}/replies`)
-        .then((res) => {
-          setReplies(res.data);
-          res.data.forEach((r) => loadUser(r.userId));
-        })
-        .finally(() => setIsLoadingReplies(false));
+      fetchReplies();
     }
     setExpanded((prev) => !prev);
+  };
+
+  const handleReplySuccess = () => {
+    setShowReplyForm(false);
+    setExpanded(true);
+    setReplies([]);
+    fetchReplies();
   };
 
   return (
@@ -58,18 +71,36 @@ function CommentCard({ comment, user, usersCache, loadUser }: CommentCardProps) 
         dangerouslySetInnerHTML={{ __html: sanitizeHtml(comment.text) }}
       />
 
-      {comment.repliesCount > 0 && (
+      <div className={styles.actions}>
+        {comment.repliesCount > 0 && (
+          <button
+            className={styles.repliesBtn}
+            onClick={handleToggleReplies}
+            disabled={isLoadingReplies}
+          >
+            {isLoadingReplies
+              ? 'Loading...'
+              : expanded
+              ? `Hide replies (${comment.repliesCount})`
+              : `Show replies (${comment.repliesCount})`}
+          </button>
+        )}
         <button
-          className={styles.repliesBtn}
-          onClick={handleToggleReplies}
-          disabled={isLoadingReplies}
+          className={styles.replyBtn}
+          onClick={() => setShowReplyForm((p) => !p)}
         >
-          {isLoadingReplies
-            ? 'Loading...'
-            : expanded
-            ? `Hide replies (${comment.repliesCount})`
-            : `Show replies (${comment.repliesCount})`}
+          {showReplyForm ? 'Cancel' : 'Reply'}
         </button>
+      </div>
+
+      {showReplyForm && (
+        <div className={styles.replyFormWrap}>
+          <CommentForm
+            parentId={comment.id}
+            onSuccess={handleReplySuccess}
+            onCancel={() => setShowReplyForm(false)}
+          />
+        </div>
       )}
 
       {expanded && replies.length > 0 && (

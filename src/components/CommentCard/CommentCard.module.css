@@ -87,8 +87,14 @@
   font-style: italic;
 }
 
-.repliesBtn {
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
   margin-top: var(--spacing-sm);
+}
+
+.repliesBtn {
   font-size: var(--font-size-sm);
   font-weight: 500;
   color: var(--color-primary-dark);
@@ -103,6 +109,22 @@
 .repliesBtn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+.replyBtn {
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  color: var(--color-text-muted);
+  padding: var(--spacing-xs) 0;
+  transition: color var(--transition);
+}
+
+.replyBtn:hover {
+  color: var(--color-text);
+}
+
+.replyFormWrap {
+  margin-top: var(--spacing-md);
 }
 
 .replies {

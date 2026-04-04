@@ -6,6 +6,7 @@ import type { User } from '../../common/interfaces/user.interface';
 import type { SortConfig } from '../../common/interfaces/sort-config.interface';
 import { DEFAULT_SORT_FIELD, DEFAULT_SORT_ORDER } from '../../common/constants';
 import CommentCard from '../../components/CommentCard/CommentCard';
+import CommentForm from '../../components/CommentForm/CommentForm';
 import SortControls from '../../components/SortControls/SortControls';
 import Pagination from '../../components/Pagination/Pagination';
 import styles from './CommentsPage.module.css';
@@ -17,6 +18,8 @@ function CommentsPage() {
   const [hasNext, setHasNext] = useState(false);
   const [hasPrev, setHasPrev] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const [showForm, setShowForm] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
   const [sortConfig, setSortConfig] = useState<SortConfig>({
     field: DEFAULT_SORT_FIELD,
     order: DEFAULT_SORT_ORDER,
@@ -42,7 +45,7 @@ function CommentsPage() {
 
   useEffect(() => {
     api
-      .get<PaginatedResponse<ParentComment>>(`/comments?limit=${25}&page=${Number(page)}`)
+      .get<PaginatedResponse<ParentComment>>(`/comments?page=${page}`)
       .then((res) => {
         setComments(res.data);
         setTotalPages(res.totalPages);
@@ -50,7 +53,7 @@ function CommentsPage() {
         setHasPrev(res.hasPrev);
       })
       .finally(() => setIsLoading(false));
-  }, [page]);
+  }, [page, refreshKey]);
 
   useEffect(() => {
     const missing = [...new Set(comments.map((c) => c.userId))].filter(
@@ -85,12 +88,33 @@ function CommentsPage() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const handleFormSuccess = () => {
+    setShowForm(false);
+    setIsLoading(true);
+    setRefreshKey((k) => k + 1);
+  };
+
   return (
     <main className={styles.page}>
       <div className={styles.inner}>
         <div className={styles.toolbar}>
           <SortControls sortConfig={sortConfig} onChange={setSortConfig} />
+          <button
+            className={styles.addBtn}
+            onClick={() => setShowForm((v) => !v)}
+          >
+            {showForm ? 'Cancel' : '+ Add comment'}
+          </button>
         </div>
+
+        {showForm && (
+          <div className={styles.formWrap}>
+            <CommentForm
+              onSuccess={handleFormSuccess}
+              onCancel={() => setShowForm(false)}
+            />
+          </div>
+        )}
 
         {isLoading ? (
           <div className={styles.loading}>Loading...</div>

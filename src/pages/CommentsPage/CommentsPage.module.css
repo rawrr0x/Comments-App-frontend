@@ -9,6 +9,30 @@
 }
 
 .toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-md);
+  margin-bottom: var(--spacing-lg);
+}
+
+.addBtn {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  padding: var(--spacing-xs) var(--spacing-md);
+  border-radius: var(--radius-sm);
+  border: none;
+  background-color: var(--color-primary);
+  color: #fff;
+  white-space: nowrap;
+  transition: background-color var(--transition);
+}
+
+.addBtn:hover {
+  background-color: var(--color-primary-dark);
+}
+
+.formWrap {
   margin-bottom: var(--spacing-lg);
 }
 
