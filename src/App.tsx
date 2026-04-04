@@ -8,11 +8,13 @@ import './App.css';
 import LoginPage from './pages/LoginPage/LoginPage';
 import RegisterPage from './pages/RegisterPage/RegisterPage';
 import CommentsPage from './pages/CommentsPage/CommentsPage';
+import Toaster from './components/Toaster/Toaster';
 
 function App() {
   return (
     <AuthProvider>
       <Header />
+      <Toaster />
       <Routes>
         <Route
           path={ROUTES.HOME}
