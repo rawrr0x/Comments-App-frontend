@@ -34,6 +34,21 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   }
 }
 
+async function uploadRequest<T>(path: string, formData: FormData): Promise<T> {
+  const response = await fetch(`${API_BASE_URL}${path}`, {
+    method: 'POST',
+    credentials: 'include',
+    body: formData,
+  });
+
+  if (!response.ok) {
+    const data = await response.json().catch(() => ({ message: response.statusText }));
+    throw new ApiError(response.status, data.message || 'Request failed');
+  }
+
+  return response.json() as Promise<T>;
+}
+
 async function requestWithRefresh<T>(path: string, options: RequestInit = {}): Promise<T> {
   try {
     return await request<T>(path, options);
@@ -62,4 +77,6 @@ export const api = {
     }),
 
   delete: <T>(path: string) => requestWithRefresh<T>(path, { method: 'DELETE' }),
+
+  upload: <T>(path: string, formData: FormData) => uploadRequest<T>(path, formData),
 };

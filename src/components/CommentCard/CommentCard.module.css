@@ -127,6 +127,36 @@
   margin-top: var(--spacing-md);
 }
 
+.imageWrap {
+  margin-top: var(--spacing-sm);
+}
+
+.image {
+  max-width: 320px;
+  max-height: 240px;
+  object-fit: contain;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  cursor: zoom-in;
+  display: block;
+}
+
+.fileBtn {
+  margin-top: var(--spacing-sm);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  color: var(--color-primary-dark);
+  padding: var(--spacing-xs) var(--spacing-sm);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-reply-bg);
+  transition: background-color var(--transition);
+}
+
+.fileBtn:hover {
+  background-color: var(--color-border);
+}
+
 .replies {
   margin-top: var(--spacing-md);
   padding-left: var(--spacing-lg);

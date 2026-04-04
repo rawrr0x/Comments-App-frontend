@@ -5,7 +5,15 @@ import type { User } from '../../common/interfaces/user.interface';
 import type { PaginatedResponse } from '../../common/interfaces/paginated-response.interface';
 import { sanitizeHtml } from '../../common/utils/sanitize';
 import CommentForm from '../CommentForm/CommentForm';
+import Lightbox from '../Lightbox/Lightbox';
+import TextViewer from '../TextViewer/TextViewer';
 import styles from './CommentCard.module.css';
+
+const API_BASE_URL = import.meta.env.VITE_API_URL as string;
+
+function isImageUrl(url: string) {
+  return /\.(jpe?g|gif|png)$/i.test(url);
+}
 
 interface CommentCardProps {
   comment: ParentComment;
@@ -19,6 +27,8 @@ function CommentCard({ comment, user, usersCache, loadUser }: CommentCardProps) 
   const [replies, setReplies] = useState<ParentComment[]>([]);
   const [isLoadingReplies, setIsLoadingReplies] = useState(false);
   const [showReplyForm, setShowReplyForm] = useState(false);
+  const [lightboxSrc, setLightboxSrc] = useState<string | null>(null);
+  const [textViewerSrc, setTextViewerSrc] = useState<string | null>(null);
 
   const avatar = user?.name?.charAt(0).toUpperCase() ?? '?';
 
@@ -29,6 +39,8 @@ function CommentCard({ comment, user, usersCache, loadUser }: CommentCardProps) 
     hour: '2-digit',
     minute: '2-digit',
   });
+
+  const fileUrl = comment.fileUrl ? `${API_BASE_URL}${comment.fileUrl}` : null;
 
   const fetchReplies = () => {
     setIsLoadingReplies(true);
@@ -70,6 +82,26 @@ function CommentCard({ comment, user, usersCache, loadUser }: CommentCardProps) 
         className={styles.body}
         dangerouslySetInnerHTML={{ __html: sanitizeHtml(comment.text) }}
       />
+
+      {fileUrl && isImageUrl(fileUrl) && (
+        <div className={styles.imageWrap}>
+          <img
+            src={fileUrl}
+            alt=""
+            className={styles.image}
+            onClick={() => setLightboxSrc(fileUrl)}
+          />
+        </div>
+      )}
+
+      {fileUrl && !isImageUrl(fileUrl) && (
+        <button
+          className={styles.fileBtn}
+          onClick={() => setTextViewerSrc(fileUrl)}
+        >
+          📄 {fileUrl.split('/').pop()}
+        </button>
+      )}
 
       <div className={styles.actions}>
         {comment.repliesCount > 0 && (
@@ -115,6 +147,14 @@ function CommentCard({ comment, user, usersCache, loadUser }: CommentCardProps) 
             />
           ))}
         </div>
+      )}
+
+      {lightboxSrc && (
+        <Lightbox src={lightboxSrc} onClose={() => setLightboxSrc(null)} />
+      )}
+
+      {textViewerSrc && (
+        <TextViewer src={textViewerSrc} onClose={() => setTextViewerSrc(null)} />
       )}
     </div>
   );

@@ -17,6 +17,7 @@ export interface ParentComment {
   userId: number;
   parentId: number | null;
   repliesCount: number;
+  fileUrl: string | null;
   createdAt: string;
   updatedAt: string;
 }
